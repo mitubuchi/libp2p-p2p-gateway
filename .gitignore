@@ -6,6 +6,10 @@ config.yaml
 *.exe
 p2pgateway-linux-arm64
 
+# .NET ビルド成果物
+TestClient/bin/
+TestClient/obj/
+
 # IDE / ワークスペース
 *.code-workspace
 *.sln
