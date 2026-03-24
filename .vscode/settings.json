@@ -1,0 +1,20 @@
+{
+  "go.useLanguageServer": true,
+  "go.lintTool": "golangci-lint",
+  "go.lintOnSave": "package",
+  "go.formatTool": "goimports",
+  "go.formatOnSave": true,
+  "[go]": {
+    "editor.formatOnSave": true,
+    "editor.codeActionsOnSave": {
+      "source.organizeImports": "explicit"
+    }
+  },
+  "go.testFlags": ["-v"],
+  "go.coverOnSave": false,
+  "go.delveConfig": {
+    "apiVersion": 2
+  },
+  "editor.tabSize": 4,
+  "editor.insertSpaces": false
+}

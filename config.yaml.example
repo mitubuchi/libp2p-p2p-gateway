@@ -1,0 +1,45 @@
+# P2P Gateway Router - 設定ファイル例
+# このファイルをコピーして config.yaml として使用してください
+
+# === Identity ===
+identity_key_file: "identity.key"   # 秘密鍵ファイル (初回起動時に自動生成)
+
+# === Listen ports ===
+listen_tcp: 4001
+listen_quic: 4001
+
+# === このゲートウェイが担当するサブネット ===
+# IPNS に公開され、リモートゲートウェイがルートを学習します
+local_subnets:
+  - "192.168.1.0/24"   # このゲートウェイの LAN
+
+# === リモートゲートウェイ (IPNS/PeerID ベース) ===
+# 接続したい相手の PeerID を列挙 (起動時にログに表示される)
+# IPNS を通じてサブネット情報とアドレスを自動取得します
+remote_gateways:
+  - "12D3KooW..."   # Gateway-B の PeerID
+  # - "12D3KooW..."   # Gateway-C の PeerID (3拠点の場合)
+
+# IPNS 情報の更新間隔
+ipns_refresh_interval: "10m"
+
+# === Bootstrap / rendezvous ===
+rendezvous_tag: "my-private-gateway-v1"  # 推測されにくいタグを設定
+bootstrap_peers:
+  - "/dnsaddr/bootstrap.libp2p.io/p2p/QmNnooDu7bfjPFoTZYxMNLWUQJyrVwtbZg5gBMjTezGAJN"
+  - "/dnsaddr/bootstrap.libp2p.io/p2p/QmQCU2EcMqAqQPR2i9bChDtGNJchTbq5TbXJJ16u19uLTa"
+  - "/dnsaddr/bootstrap.libp2p.io/p2p/QmbLHAnMoJPWSCR5Zhtx6BHJX9KiKNN6tpvbUcqanj75Nb"
+  - "/dnsaddr/bootstrap.libp2p.io/p2p/QmcZf59bWwK5XFi76CZX8cbJ4BhTzzA3gU1ZjYZcYW3dwt"
+
+# === SOCKS5 proxy (LAN ノードはこのアドレスをプロキシとして設定) ===
+socks5_listen_addr: "0.0.0.0:1080"
+
+# === Relay service (公開IPを持つ場合 true にする) ===
+enable_relay_service: false
+relay_max_reservations: 128
+relay_max_circuits: 256
+relay_circuit_data_limit_mb: 64
+
+# === Connection manager ===
+connmgr_low_water: 50
+connmgr_high_water: 100

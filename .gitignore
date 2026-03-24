@@ -1,0 +1,15 @@
+# 秘密鍵・機密ファイル
+*.key
+config.yaml
+
+# バイナリ
+*.exe
+p2pgateway-linux-arm64
+
+# IDE / ワークスペース
+*.code-workspace
+*.sln
+
+# OS
+Thumbs.db
+.DS_Store
