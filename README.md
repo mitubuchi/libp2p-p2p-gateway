@@ -1,5 +1,60 @@
 # P2P Gateway マニュアル
 
+> # ⚠️ 実験用です。本番ネットワークで動かさないでください
+>
+> **Experimental / proof-of-concept. Do NOT run this on a network you care about.**
+> Inbound tunnels have no peer authentication and no destination restriction:
+> any peer that discovers this node can reach **any host and port on your LAN**.
+> See "既知のセキュリティ上の制限" below.
+>
+> これは libp2p の機能を試すために書いたものであり、**そのまま使える状態ではありません。**
+> 隔離された検証用ネットワーク以外では動かさないでください。
+>
+> ## 既知のセキュリティ上の制限
+>
+> **受信トンネルに、相手の確認も宛先の確認もありません。**
+>
+> トンネルの受け口 (`p2p/tunnel.go` の `handleStream`、`p2p/udp_tunnel.go` も同様) は、
+> 任意のピアからストリームを受け取り、**ヘッダに書かれた宛先へそのまま接続します**。
+>
+> ```go
+> func (th *TunnelHandler) handleStream(s network.Stream) {
+>     hdr, err := readHeader(s)                          // dst は相手が自由に書ける
+>     conn, err := net.DialTimeout("tcp", hdr.Dst, ...)  // 確認せずに繋ぐ
+>     splice(s, conn)
+> }
+> ```
+>
+> `remote_gateways` は自分が**出ていく**先を指定するだけで、受信の制限にはなりません。
+>
+> ### どこまで届くか
+>
+> このノードは公開 DHT に自分を広告し (`rendezvous_tag`)、IPFS 公式 bootstrap へ接続します。
+> つまり**待ち受けはインターネットに開いています**。ランデブータグを知った相手は
+> PeerID を引いて接続し、`192.168.x.x:22` でも `127.0.0.1:8545` でも到達できます。
+>
+> **`bootstrap_peers: []` にしても公開網から降りられません。** IPFS ノード側
+> (`ipfs/node.go`) が公式 bootstrap を独自に持っており、設定とは無関係に接続します
+> （実測: `bootstrap_peers: []` の起動でも 30 秒ほどで 150 以上のピアに接続）。
+>
+> 既定の `rendezvous_tag` は `p2p-gateway-v1` という推測可能な固定値です。
+>
+> ### 使う場合に実装すべきこと
+>
+> 用途によって適切な形が変わるため、この実装では方針を決め打ちしていません。
+> 組み込む側で、`handleStream` の先頭に**二段の確認**を入れてください。
+> 片方だけでは足りません。許可した相手でも、宛先は相手が自由に書けるからです。
+>
+> 1. **相手の確認** — `s.Conn().RemotePeer()` が許可リストに含まれるか
+> 2. **宛先の確認** — `hdr.Dst` の IP が自分の担当サブネット (`local_subnets`) に含まれるか
+>    （ホスト名で来た場合は解決したうえで、**解決結果のすべて**が担当内であること。
+>    1 つでも外を指す名前を通すと、名前の付け替えで担当外へ誘導されます）
+>
+> 設定漏れが「全開放」ではなく「全拒否」に倒れるようにしておくことをおすすめします。
+> サブネットの判定には `routing.Table` の CIDR 処理をそのまま使えます。
+>
+> あわせて `rendezvous_tag` は既定値のまま使わず、推測されにくい値にしてください。
+
 ## 概要
 
 P2P Gateway は [libp2p](https://libp2p.io/) を基盤とした分散型ネットワークゲートウェイです。
